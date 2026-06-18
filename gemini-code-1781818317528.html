@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>منصة الشهادات والنتائج | Amr Group</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #1a237e;
+            --accent-color: #00e676;
+            --text-color: #333;
+            --bg-color: #f5f5f5;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            margin: 0;
+            padding: 20px;
+            color: var(--text-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            background: #fff;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            width: 90%;
+            max-width: 600px;
+            text-align: center;
+        }
+
+        .logo {
+            font-size: 28px;
+            font-weight: bold;
+            color: var(--primary-color);
+            margin-bottom: 5px;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .subtitle {
+            font-size: 14px;
+            color: #777;
+            margin-bottom: 25px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        input[type="text"], input[type="number"] {
+            padding: 12px 20px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            outline: none;
+            transition: 0.3s;
+            text-align: center;
+        }
+
+        input[type="text"]:focus, input[type="number"]:focus {
+            border-color: var(--primary-color);
+        }
+
+        button {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 12px;
+            font-size: 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.3s;
+            font-weight: bold;
+        }
+
+        button:hover { background-color: #0d1b60; }
+
+        .result-card {
+            margin-top: 30px;
+            padding: 20px;
+            border-radius: 10px;
+            border: 1px solid #eee;
+            display: none;
+        }
+
+        .success { border-left: 5px solid var(--accent-color); }
+        .fail { border-left: 5px solid #ff1744; }
+
+        .score { font-size: 24px; font-weight: bold; margin: 15px 0; }
+
+        .payment-notice {
+            background-color: #fff8e1;
+            border: 1px solid #ffe082;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            font-size: 14px;
+            line-height: 1.6;
+            text-align: right;
+        }
+
+        .whatsapp-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #25d366;
+            color: white;
+            text-decoration: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-weight: bold;
+            margin-top: 15px;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .download-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #2e7d32;
+            color: white;
+            text-decoration: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-weight: bold;
+            margin-top: 15px;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        /* لوحة التحكم للأدمن */
+        .admin-panel {
+            display: none;
+            margin-top: 30px;
+            padding: 20px;
+            border: 2px dashed var(--primary-color);
+            border-radius: 10px;
+            background: #f9f9f9;
+            text-align: right;
+        }
+
+        .admin-panel h3 { margin-top: 0; color: var(--primary-color); text-align: center; }
+
+        .students-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            font-size: 14px;
+        }
+
+        .students-table th, .students-table td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: center;
+        }
+
+        .students-table th { background-color: var(--primary-color); color: white; }
+
+        .activate-btn {
+            background-color: #ff9100;
+            color: white;
+            padding: 5px 10px;
+            font-size: 12px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .activated-badge { color: #2e7d32; font-weight: bold; }
+
+        /* زر التصفير الكلي الأحمر */
+        .reset-all-btn {
+            background-color: #d32f2f;
+            color: white;
+            width: 100%;
+            margin-top: 20px;
+            padding: 12px;
+            font-size: 15px;
+            border-radius: 8px;
+        }
+        .reset-all-btn:hover { background-color: #b71c1c; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="logo" ondblclick="openAdminPanel()">Amr Group</div>
+    <div class="subtitle">منصة الاستعلام عن النتائج والشهادات المعتمدة</div>
+
+    <div id="studentSection">
+        <div class="input-group">
+            <input type="text" id="studentCode" placeholder="أدخل كود الطالب الخاص بك">
+            <button onclick="checkResult()">استعلام عن النتيجة</button>
+        </div>
+    </div>
+
+    <div id="resultCard" class="result-card">
+        <h3 id="resName">اسم الطالب</h3>
+        <div id="resScore" class="score">النسبة: 0%</div>
+        <p id="resStatus"></p>
+
+        <div id="certificateSection" style="display: none;">
+            <div id="pendingPayment">
+                <div class="payment-notice">
+                    <strong>💡 تنويه لتفعيل تحميل الشهادة المعتمدة (PNG):</strong><br>
+                    يرجى تحويل مبلغ <strong>250 جنيه كاش</strong> إلى الرقم التالي:<br>
+                    <span style="font-size: 18px; font-weight: bold; color: #d32f2f;">01107545181</span><br>
+                    بعد التحويل، أرسل لقطة الشاشة عبر الواتساب لتفعيل زر التحميل لك فوراً.
+                </div>
+                <a href="#" id="whatsappLink" class="whatsapp-btn" target="_blank">
+                    <i class="fab fa-whatsapp"></i> إرسال سكرين الشات لتفعيل الشهادة
+                </a>
+            </div>
+
+            <div id="approvedPayment" style="display: none;">
+                <p style="color: #2e7d32; font-weight: bold;">🎉 تم تأكيد الدفع من قبل الإدارة! يمكنك تحميل شهادتك الآن:</p>
+                <a href="#" id="downloadCertLink" class="download-btn" download target="_blank">
+                    <i class="fas fa-download"></i> تحميل الشهادة كصورة PNG
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div id="adminPanel" class="admin-panel">
+        <h3>لوحة تحكم الإدارة (Amr Group)</h3>
+        <div class="input-group">
+            <input type="text" id="newStudentName" placeholder="اسم الطالب الكامل">
+            <input type="number" id="newStudentScore" placeholder="درجة الطالب (0 - 100)">
+            <input type="text" id="newStudentCert" placeholder="رابط صورة الشهادة (PNG)">
+            <button style="background-color: #2e7d32;" onclick="addStudent()">إضافة الطالب وتوليد كود</button>
+        </div>
+        <div id="codeDisplay" style="font-weight:bold; color:#1a237e; margin: 10px 0; text-align:center;"></div>
+
+        <hr>
+        <h4>📋 إدارة الطلاب والشهادات المعلقة</h4>
+        <div style="overflow-x:auto;">
+            <table class="students-table">
+                <thead>
+                    <tr>
+                        <th>الكود</th>
+                        <th>الاسم</th>
+                        <th>الدرجة</th>
+                        <th>حالة الدفع / إظهار الشهادة</th>
+                    </tr>
+                </thead>
+                <tbody id="adminStudentsList"></tbody>
+            </table>
+        </div>
+
+        <button class="reset-all-btn" onclick="clearAllStudents()">
+            <i class="fas fa-trash-alt"></i> تصفير قاعدة البيانات وحذف كل الطلاب نهائياً
+        </button>
+    </div>
+</div>
+
+<script>
+    const firebaseUrl = "https://amr1-a9154-default-rtdb.firebaseio.com/students";
+
+    function openAdminPanel() {
+        const password = prompt("برجاء إدخال كلمة مرور الإدارة:");
+        if (password === "15102009") {
+            const panel = document.getElementById('adminPanel');
+            panel.style.display = panel.style.display === "block" ? "none" : "block";
+            if(panel.style.display === "block") {
+                loadStudentsForAdmin();
+            }
+        } else if (password !== null) {
+            alert("كلمة المرور غير صحيحة!");
+        }
+    }
+
+    function addStudent() {
+        const name = document.getElementById('newStudentName').value.trim();
+        const score = parseInt(document.getElementById('newStudentScore').value);
+        const cert = document.getElementById('newStudentCert').value.trim();
+
+        if (!name || isNaN(score)) {
+            alert("برجاء ملء البيانات كاملة!");
+            return;
+        }
+
+        const generatedCode = "AMR" + Math.floor(1000 + Math.random() * 9000);
+
+        const studentData = {
+            name: name,
+            score: score,
+            certUrl: cert || "#",
+            paid: false
+        };
+
+        fetch(`${firebaseUrl}/${generatedCode}.json`, {
+            method: 'PUT',
+            body: JSON.stringify(studentData),
+            headers: { 'Content-Type': 'application/json' }
+        })
+        .then(() => {
+            document.getElementById('codeDisplay').innerHTML = `تمت الإضافة! كود الطالب هو: <span style="color:#d32f2f;">${generatedCode}</span>`;
+            document.getElementById('newStudentName').value = "";
+            document.getElementById('newStudentScore').value = "";
+            document.getElementById('newStudentCert').value = "";
+            loadStudentsForAdmin();
+        });
+    }
+
+    function loadStudentsForAdmin() {
+        fetch(`${firebaseUrl}.json`)
+        .then(res => res.json())
+        .then(data => {
+            const tbody = document.getElementById('adminStudentsList');
+            tbody.innerHTML = "";
+            if(!data) {
+                tbody.innerHTML = `<tr><td colspan="4" style="color:#777;">قاعدة البيانات فارغة تماماً 📋</td></tr>`;
+                return;
+            }
+
+            for (let code in data) {
+                const student = data[code];
+                let actionHtml = "";
+                
+                if(student.score >= 70) {
+                    if(student.paid) {
+                        actionHtml = `<span class="activated-badge">✅ تم الإظهار والتحميل</span>`;
+                    } else {
+                        actionHtml = `<button class="activate-btn" onclick="activateCertificate('${code}')">إظهار الشهادة للمعاينة</button>`;
+                    }
+                } else {
+                    actionHtml = `<span>غير مؤهل (أقل من 70%)</span>`;
+                }
+
+                tbody.innerHTML += `
+                    <tr>
+                        <td>${code}</td>
+                        <td>${student.name}</td>
+                        <td>${student.score}%</td>
+                        <td>${actionHtml}</td>
+                    </tr>
+                `;
+            }
+        });
+    }
+
+    function activateCertificate(code) {
+        fetch(`${firebaseUrl}/${code}/paid.json`, {
+            method: 'PUT',
+            body: JSON.stringify(true)
+        })
+        .then(() => {
+            alert("تم إظهار وتفعيل الشهادة لهذا الطالب بنجاح! 🎉");
+            loadStudentsForAdmin();
+        });
+    }
+
+    // الدالة المسؤولة عن تصفير قاعدة البيانات نهائياً وحذف فرع students
+    function clearAllStudents() {
+        const confirm1 = confirm("⚠️ تحذير شديد! هل أنت متأكد تماماً من أنك تريد حذف كافة الطلاب وتصفير العداد تماماً؟");
+        if (confirm1) {
+            const confirm2 = confirm("🛑 خطوة أخيرة للتأكيد: هذا الإجراء سيقوم بمسح كل البيانات نهائياً من الفايربيز ولا يمكن التراجع عنه. هل تود الاستمرار؟");
+            if (confirm2) {
+                // إرسال طلب DELETE لمسح المسار بالكامل
+                fetch(`${firebaseUrl}.json`, {
+                    method: 'DELETE'
+                })
+                .then(() => {
+                    alert("تم تصفير قاعدة البيانات وحذف جميع الطلاب بنجاح! 🧹🔥");
+                    loadStudentsForAdmin(); // تحديث الجدول ليظهر فارغاً
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert("حدث خطأ أثناء محاولة تصفير قاعدة البيانات!");
+                });
+            }
+        }
+    }
+
+    function checkResult() {
+        const codeInput = document.getElementById('studentCode').value.trim();
+        const resultCard = document.getElementById('resultCard');
+        const resName = document.getElementById('resName');
+        const resScore = document.getElementById('resScore');
+        const resStatus = document.getElementById('resStatus');
+        const certificateSection = document.getElementById('certificateSection');
+        const pendingPayment = document.getElementById('pendingPayment');
+        const approvedPayment = document.getElementById('approvedPayment');
+        const downloadCertLink = document.getElementById('downloadCertLink');
+        const whatsappLink = document.getElementById('whatsappLink');
+
+        if (!codeInput) return alert("أدخل الكود أولاً!");
+
+        fetch(`${firebaseUrl}/${codeInput}.json`)
+        .then(res => res.json())
+        .then(student => {
+            if (student) {
+                resultCard.style.display = "block";
+                resName.innerText = `الطالب: ${student.name}`;
+                resScore.innerText = `النسبة المئوية: ${student.score}%`;
+
+                if (student.score >= 70) {
+                    resultCard.className = "result-card success";
+                    resStatus.innerHTML = "<span style='color: var(--accent-color); font-weight:bold;'>تهانينا! لقد اجتزت الاختبار بنجاح.</span>";
+                    certificateSection.style.display = "block";
+
+                    if (student.paid) {
+                        pendingPayment.style.display = "none";
+                        approvedPayment.style.display = "block";
+                        downloadCertLink.href = student.certUrl;
+                    } else {
+                        pendingPayment.style.display = "block";
+                        approvedPayment.style.display = "none";
+                        
+                        const message = encodeURIComponent(`مرحباً Amr Group، لقد قمت بتحويل 250 جنيه.\nكود الطالب: ${codeInput}\nالاسم: ${student.name}\nمرفق لقطة شاشة التحويل لتفعيل الشهادة.`);
+                        whatsappLink.href = `https://wa.me/201107545181?text=${message}`;
+                    }
+                } else {
+                    resultCard.className = "result-card fail";
+                    resStatus.innerHTML = "<span style='color: #ff1744; font-weight:bold;'>للأسف لم تتخطى نسبة الـ 70%. بالتوفيق المرة القادمة!</span>";
+                    certificateSection.style.display = "none";
+                }
+            } else {
+                alert("الكود غير صحيح أو ربما تم تصفير المنصة!");
+                resultCard.style.display = "none";
+            }
+        });
+    }
+</script>
+
+</body>
+</html>
